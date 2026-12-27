@@ -3,6 +3,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { upload } from "@vercel/blob/client";
 import { updateMenu, type ActionState } from "./actions";
 
 const initialState: ActionState = {
@@ -30,13 +31,13 @@ type Props = {
   categories: CategoryOption[];
 };
 
-function SubmitButton() {
+function SubmitButton({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus();
 
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       style={{
         padding: "11px 18px",
         borderRadius: 9,
@@ -44,11 +45,15 @@ function SubmitButton() {
         background: "#42e8ff",
         color: "#07131b",
         fontWeight: 800,
-        cursor: pending ? "not-allowed" : "pointer",
-        opacity: pending ? 0.6 : 1,
+        cursor: pending || disabled ? "not-allowed" : "pointer",
+        opacity: pending || disabled ? 0.6 : 1,
       }}
     >
-      {pending ? "Menyimpan..." : "Simpan Perubahan"}
+      {pending
+        ? "Menyimpan..."
+        : disabled
+          ? "Menunggu Upload..."
+          : "Simpan Perubahan"}
     </button>
   );
 }
@@ -58,10 +63,74 @@ export default function EditMenuDialog({
   categories,
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState(menu.image || "");
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState("");
+
   const [state, formAction] = useActionState(
     updateMenu,
     initialState
   );
+
+  async function handleImageChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setUploadError("Gunakan gambar JPG, PNG, atau WebP.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("Ukuran gambar maksimal 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setUploading(true);
+    setUploadError("");
+    setUploadProgress(0);
+
+    try {
+      const safeName = file.name.replace(
+        /[^a-zA-Z0-9._-]/g,
+        "-"
+      );
+
+      const blob = await upload(
+        `menu/${Date.now()}-${safeName}`,
+        file,
+        {
+          access: "public",
+          handleUploadUrl: "/api/upload",
+          onUploadProgress: (progress) => {
+            setUploadProgress(progress.percentage);
+          },
+        }
+      );
+
+      setImageUrl(blob.url);
+    } catch (error) {
+      setUploadError(
+        error instanceof Error
+          ? error.message
+          : "Gagal mengunggah gambar."
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
 
   useEffect(() => {
     if (!state.message) return;
@@ -79,6 +148,11 @@ export default function EditMenuDialog({
       })
     );
   }, [state]);
+
+  function closeDialog() {
+    if (uploading) return;
+    setIsOpen(false);
+  }
 
   return (
     <>
@@ -101,7 +175,7 @@ export default function EditMenuDialog({
 
       {isOpen && (
         <div
-          onClick={() => setIsOpen(false)}
+          onClick={closeDialog}
           style={{
             position: "fixed",
             inset: 0,
@@ -132,24 +206,41 @@ export default function EditMenuDialog({
             }}
           >
             <div style={{ marginBottom: 22 }}>
-              <span className="admin-eyebrow">MENU MANAGEMENT</span>
+              <span className="admin-eyebrow">
+                MENU MANAGEMENT
+              </span>
+
               <h3
                 id={`edit-menu-title-${menu.id}`}
                 style={{ fontSize: 20, marginTop: 8 }}
               >
                 Edit Menu
               </h3>
-              <p style={{
-                color: "#8291a8",
-                fontSize: 12,
-                marginTop: 6,
-              }}>
+
+              <p
+                style={{
+                  color: "#8291a8",
+                  fontSize: 12,
+                  marginTop: 6,
+                }}
+              >
                 Perbarui informasi menu Kopian Space.
               </p>
             </div>
 
-            <form action={formAction}>
-              <input type="hidden" name="id" value={menu.id} />
+            <form
+              action={formAction}
+              onSubmit={(event) => {
+                if (uploading) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <input
+                type="hidden"
+                name="id"
+                value={menu.id}
+              />
 
               <div style={{ display: "grid", gap: 16 }}>
                 <label style={fieldStyle}>
@@ -174,8 +265,12 @@ export default function EditMenuDialog({
                     <option value="" disabled>
                       Pilih kategori
                     </option>
+
                     {categories.map((category) => (
-                      <option key={category.id} value={category.id}>
+                      <option
+                        key={category.id}
+                        value={category.id}
+                      >
                         {category.name}
                       </option>
                     ))}
@@ -196,15 +291,114 @@ export default function EditMenuDialog({
                 </label>
 
                 <label style={fieldStyle}>
-                  URL Gambar
+                  Gambar Menu
+
                   <input
-                    name="image"
-                    type="url"
-                    defaultValue={menu.image}
-                    placeholder="https://contoh.com/gambar-menu.jpg"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleImageChange}
                     style={inputStyle}
+                    disabled={uploading}
                   />
+
+                  <span
+                    style={{
+                      color: "#8291a8",
+                      fontSize: 11,
+                    }}
+                  >
+                    JPG, PNG, WebP. Maksimal 5 MB.
+                  </span>
                 </label>
+
+                {uploading && (
+                  <div>
+                    <div
+                      style={{
+                        color: "#42e8ff",
+                        fontSize: 12,
+                        marginBottom: 8,
+                      }}
+                    >
+                      Mengunggah gambar...{" "}
+                      {Math.round(uploadProgress)}%
+                    </div>
+
+                    <div
+                      style={{
+                        height: 5,
+                        borderRadius: 10,
+                        background: "#263447",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${uploadProgress}%`,
+                          height: "100%",
+                          background: "#42e8ff",
+                          transition: "width .2s ease",
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {uploadError && (
+                  <div
+                    style={{
+                      color: "#fb7272",
+                      fontSize: 12,
+                    }}
+                  >
+                    {uploadError}
+                  </div>
+                )}
+
+                {imageUrl && (
+                  <div>
+                    <img
+                      src={imageUrl}
+                      alt="Preview gambar menu"
+                      style={{
+                        width: 150,
+                        height: 120,
+                        objectFit: "cover",
+                        borderRadius: 10,
+                        border:
+                          "1px solid rgba(66,232,255,.3)",
+                      }}
+                    />
+
+                    <p
+                      style={{
+                        color: "#69f0ae",
+                        fontSize: 11,
+                        marginTop: 8,
+                      }}
+                    >
+                      ✓ Gambar menu tersedia
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageUrl("");
+                        setUploadError("");
+                      }}
+                      disabled={uploading}
+                      style={cancelButtonStyle}
+                    >
+                      Hapus Gambar
+                    </button>
+                  </div>
+                )}
+
+                <input
+                  type="hidden"
+                  name="image"
+                  value={imageUrl}
+                />
 
                 <label style={fieldStyle}>
                   Deskripsi
@@ -219,14 +413,16 @@ export default function EditMenuDialog({
                   />
                 </label>
 
-                <label style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  color: "#aab8ca",
-                  fontSize: 12,
-                  cursor: "pointer",
-                }}>
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    color: "#aab8ca",
+                    fontSize: 12,
+                    cursor: "pointer",
+                  }}
+                >
                   <input
                     type="checkbox"
                     name="isPublished"
@@ -242,21 +438,24 @@ export default function EditMenuDialog({
                 </div>
               )}
 
-              <div style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 10,
-                marginTop: 24,
-              }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: 10,
+                  marginTop: 24,
+                }}
+              >
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
+                  onClick={closeDialog}
+                  disabled={uploading}
                   style={cancelButtonStyle}
                 >
                   Batal
                 </button>
 
-                <SubmitButton />
+                <SubmitButton disabled={uploading} />
               </div>
             </form>
           </div>

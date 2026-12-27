@@ -33,7 +33,7 @@ function DeleteButton() {
         opacity: pending ? 0.6 : 1,
       }}
     >
-      {pending ? "Menghapus..." : "Ya, Hapus"}
+      {pending ? "Menghapus..." : "Ya, Hapus Menu"}
     </button>
   );
 }
@@ -43,6 +43,7 @@ export default function DeleteMenuDialog({
   menuName,
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
+
   const [state, formAction] = useActionState(
     deleteMenu,
     initialState
@@ -114,24 +115,47 @@ export default function DeleteMenuDialog({
               boxShadow: "0 20px 70px rgba(0,0,0,.5)",
             }}
           >
-            <div style={{ fontSize: 30, marginBottom: 15 }}>
-              ⚠
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: 12,
+                background: "rgba(251,114,114,.1)",
+                color: "#fb7272",
+                fontSize: 24,
+                marginBottom: 18,
+              }}
+            >
+              !
             </div>
+
+            <span className="admin-eyebrow">
+              MENU MANAGEMENT
+            </span>
 
             <h3
               id={`delete-menu-title-${menuId}`}
-              style={{ fontSize: 19, marginBottom: 12 }}
+              style={{
+                fontSize: 19,
+                marginTop: 10,
+                marginBottom: 12,
+              }}
             >
               Hapus Menu?
             </h3>
 
-            <p style={{
-              color: "#8291a8",
-              fontSize: 13,
-              lineHeight: 1.7,
-              marginBottom: 20,
-            }}>
-              Apakah kamu yakin ingin menghapus menu{" "}
+            <p
+              style={{
+                color: "#8291a8",
+                fontSize: 13,
+                lineHeight: 1.7,
+                marginBottom: 22,
+              }}
+            >
+              Kamu yakin ingin menghapus menu{" "}
               <strong style={{ color: "#edf5ff" }}>
                 {menuName}
               </strong>
@@ -139,16 +163,18 @@ export default function DeleteMenuDialog({
             </p>
 
             {state.message && !state.success && (
-              <div style={{
-                padding: 12,
-                marginBottom: 18,
-                borderRadius: 9,
-                background: "rgba(251,114,114,.08)",
-                border: "1px solid rgba(251,114,114,.2)",
-                color: "#fb7272",
-                fontSize: 12,
-                lineHeight: 1.6,
-              }}>
+              <div
+                style={{
+                  padding: 12,
+                  marginBottom: 18,
+                  borderRadius: 9,
+                  background: "rgba(251,114,114,.08)",
+                  border: "1px solid rgba(251,114,114,.2)",
+                  color: "#fb7272",
+                  fontSize: 12,
+                  lineHeight: 1.6,
+                }}
+              >
                 {state.message}
               </div>
             )}
@@ -160,22 +186,17 @@ export default function DeleteMenuDialog({
                 value={menuId}
               />
 
-              <div style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 10,
-              }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: 10,
+                }}
+              >
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  style={{
-                    padding: "11px 17px",
-                    borderRadius: 9,
-                    border: "1px solid rgba(130,145,168,.3)",
-                    background: "transparent",
-                    color: "#aab8ca",
-                    cursor: "pointer",
-                  }}
+                  style={cancelButtonStyle}
                 >
                   Batal
                 </button>
@@ -189,3 +210,12 @@ export default function DeleteMenuDialog({
     </>
   );
 }
+
+const cancelButtonStyle = {
+  padding: "11px 17px",
+  borderRadius: 9,
+  border: "1px solid rgba(130,145,168,.3)",
+  background: "transparent",
+  color: "#aab8ca",
+  cursor: "pointer",
+};
