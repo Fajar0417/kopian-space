@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 
 const navItems = [
   { label: "Overview", href: "/admin", icon: "◫" },
-  { label: "Menu", href: "/admin/menu", icon: "☷", soon: true },
+  { label: "Menu", href: "/admin/menu", icon: "☷" },
   { label: "Kategori", href: "/admin/kategori", icon: "▦" },
-  { label: "Galeri", href: "/admin/galeri", icon: "▧", soon: true },
-  { label: "Berita", href: "/admin/berita", icon: "▤", soon: true },
+  { label: "Galeri", href: "/admin/galeri", icon: "▧" },
+  { label: "Berita", href: "/admin/berita", icon: "▤" },
   { label: "Tentang Kami", href: "/admin/tentang", icon: "◇", soon: true },
   { label: "Pengaturan", href: "/admin/pengaturan", icon: "⚙", soon: true }
 ];

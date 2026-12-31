@@ -343,19 +343,34 @@ export default function CreateMenuDialog({ categories }: Props) {
                                     </label>
 
                                     <label style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 10,
-                                        color: "#aab8ca",
-                                        fontSize: 12,
-                                        cursor: "pointer",
-                                    }}>
-                                        <input
-                                            type="checkbox"
-                                            name="isPublished"
-                                        />
-                                        Publikasikan menu langsung
-                                    </label>
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    color: "#aab8ca",
+    fontSize: 12,
+    cursor: "pointer",
+}}>
+    <input
+        type="checkbox"
+        name="isPublished"
+    />
+    Publikasikan menu langsung
+</label>
+
+<label style={{
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    color: "#e4b47e",
+    fontSize: 12,
+    cursor: "pointer",
+}}>
+    <input
+        type="checkbox"
+        name="isFeatured"
+    />
+    ✦ Jadikan Menu Favorit
+</label>
                                 </div>
 
                                 {state.message && !state.success && (

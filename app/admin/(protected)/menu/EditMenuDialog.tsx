@@ -24,6 +24,7 @@ type MenuData = {
   image: string;
   categoryId: string;
   isPublished: boolean;
+   isFeatured: boolean;
 };
 
 type Props = {
@@ -414,22 +415,40 @@ export default function EditMenuDialog({
                 </label>
 
                 <label
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    color: "#aab8ca",
-                    fontSize: 12,
-                    cursor: "pointer",
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    name="isPublished"
-                    defaultChecked={menu.isPublished}
-                  />
-                  Publikasikan menu
-                </label>
+  style={{
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    color: "#aab8ca",
+    fontSize: 12,
+    cursor: "pointer",
+  }}
+>
+  <input
+    type="checkbox"
+    name="isPublished"
+    defaultChecked={menu.isPublished}
+  />
+  Publikasikan menu
+</label>
+
+<label
+  style={{
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    color: "#e4b47e",
+    fontSize: 12,
+    cursor: "pointer",
+  }}
+>
+  <input
+    type="checkbox"
+    name="isFeatured"
+    defaultChecked={menu.isFeatured}
+  />
+  ✦ Jadikan Menu Favorit
+</label>
               </div>
 
               {state.message && !state.success && (

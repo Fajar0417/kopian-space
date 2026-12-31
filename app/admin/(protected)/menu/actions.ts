@@ -3,6 +3,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { del } from "@vercel/blob";
 
 export type ActionState = {
   success: boolean;
@@ -23,9 +24,18 @@ function getMenuData(formData: FormData) {
   const price = String(formData.get("price") ?? "").trim();
   const image = String(formData.get("image") ?? "").trim();
   const categoryId = String(formData.get("categoryId") ?? "").trim();
-  const isPublished = formData.get("isPublished") === "on";
+ const isPublished = formData.get("isPublished") === "on";
+const isFeatured = formData.get("isFeatured") === "on";
 
-  return { name, description, price, image, categoryId, isPublished };
+return {
+  name,
+  description,
+  price,
+  image,
+  categoryId,
+  isPublished,
+  isFeatured,
+};
 }
 
 function isPrismaError(error: unknown, code: string) {
@@ -90,6 +100,7 @@ export async function createMenu(
         image: data.image || null,
         categoryId: data.categoryId,
         isPublished: data.isPublished,
+        isFeatured: data.isFeatured,
       },
     });
 
@@ -109,12 +120,15 @@ export async function createMenu(
       };
     }
 
+    console.error("CREATE MENU ERROR:", error);
+
     return {
       success: false,
       message: "Gagal menambahkan menu. Silakan coba lagi.",
     };
   }
 }
+
 
 export async function updateMenu(
   _prevState: ActionState,
@@ -161,6 +175,20 @@ export async function updateMenu(
       };
     }
 
+    // Ambil data menu sebelum diperbarui.
+    const oldMenu = await prisma.menu.findUnique({
+      where: { id },
+      select: { image: true },
+    });
+
+    if (!oldMenu) {
+      return {
+        success: false,
+        message: "Menu tidak ditemukan.",
+      };
+    }
+
+    // Perbarui data menu terlebih dahulu.
     await prisma.menu.update({
       where: { id },
       data: {
@@ -171,8 +199,18 @@ export async function updateMenu(
         image: data.image || null,
         categoryId: data.categoryId,
         isPublished: data.isPublished,
+        isFeatured: data.isFeatured,
       },
     });
+
+    // Hapus foto lama hanya jika foto benar-benar diganti.
+    if (oldMenu.image && oldMenu.image !== data.image) {
+      try {
+        await del(oldMenu.image);
+      } catch (blobError) {
+        console.error("DELETE OLD MENU IMAGE ERROR:", blobError);
+      }
+    }
 
     revalidatePath("/admin/menu");
     revalidatePath("/");
@@ -197,12 +235,15 @@ export async function updateMenu(
       };
     }
 
+    console.error("UPDATE MENU ERROR:", error);
+
     return {
       success: false,
       message: "Gagal memperbarui menu.",
     };
   }
 }
+
 
 export async function deleteMenu(
   _prevState: ActionState,
@@ -218,6 +259,24 @@ export async function deleteMenu(
   }
 
   try {
+    // Cari menu terlebih dahulu.
+    const menu = await prisma.menu.findUnique({
+      where: { id },
+    });
+
+    if (!menu) {
+      return {
+        success: false,
+        message: "Menu tidak ditemukan.",
+      };
+    }
+
+    // Hapus gambar dari Vercel Blob jika tersedia.
+    if (menu.image) {
+      await del(menu.image);
+    }
+
+    // Hapus data menu dari database.
     await prisma.menu.delete({
       where: { id },
     });
@@ -228,9 +287,11 @@ export async function deleteMenu(
 
     return {
       success: true,
-      message: "Menu berhasil dihapus.",
+      message: "Menu dan foto berhasil dihapus.",
     };
   } catch (error) {
+    console.error("DELETE MENU ERROR:", error);
+
     if (isPrismaError(error, "P2025")) {
       return {
         success: false,
@@ -240,7 +301,7 @@ export async function deleteMenu(
 
     return {
       success: false,
-      message: "Gagal menghapus menu.",
+      message: "Gagal menghapus menu dan fotonya.",
     };
   }
 }

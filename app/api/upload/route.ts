@@ -23,7 +23,16 @@ export async function POST(request: Request) {
         }
 
         // Batasi lokasi penyimpanan gambar.
-        const allowedPath = /^(menu|galeri|berita)\/[a-zA-Z0-9._-]+$/;
+       const allowedPath = /^(menu|galeri|berita)\/[a-zA-Z0-9._-]+$/;
+
+console.log("UPLOAD PATHNAME:", JSON.stringify(pathname));
+console.log("PATH VALID:", allowedPath.test(pathname));
+
+if (!allowedPath.test(pathname)) {
+  throw new Error(
+    `Lokasi upload tidak diizinkan: ${pathname}`
+  );
+}
 
         if (!allowedPath.test(pathname)) {
           throw new Error("Lokasi upload tidak diizinkan.");
@@ -40,9 +49,7 @@ export async function POST(request: Request) {
         };
       },
 
-      onUploadCompleted: async ({ blob }) => {
-        console.log("Upload gambar berhasil:", blob.url);
-      },
+    
     });
 
     return NextResponse.json(response);
