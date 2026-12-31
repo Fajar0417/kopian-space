@@ -236,17 +236,18 @@ export default async function MenuPage() {
                         gap: 8,
                       }}>
                         <EditMenuDialog
-                          menu={{
-                            id: menu.id,
-                            name: menu.name,
-                            description: menu.description ?? "",
-                            price: Number(menu.price),
-                            image: menu.image ?? "",
-                            categoryId: menu.categoryId,
-                            isPublished: menu.isPublished,
-                          }}
-                          categories={categories}
-                        />
+  menu={{
+    id: menu.id,
+    name: menu.name,
+    description: menu.description ?? "",
+    price: Number(menu.price),
+    image: menu.image ?? "",
+    categoryId: menu.categoryId,
+    isPublished: menu.isPublished,
+    isFeatured: menu.isFeatured,
+  }}
+  categories={categories}
+/>
 
                         <DeleteMenuDialog
                           menuId={menu.id}
