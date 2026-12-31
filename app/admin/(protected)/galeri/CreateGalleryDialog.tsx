@@ -137,22 +137,24 @@ const blob = await upload(
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        style={{
-          padding: "11px 17px",
-          borderRadius: 9,
-          border: "1px solid rgba(66,232,255,.35)",
-          background: "rgba(66,232,255,.1)",
-          color: "#42e8ff",
-          fontSize: 12,
-          fontWeight: 800,
-          cursor: "pointer",
-        }}
-      >
-        + Tambah Foto
-      </button>
+    <button
+  type="button"
+  onClick={() => setOpen(true)}
+  style={{
+    padding: "11px 17px",
+    borderRadius: 9,
+    border: "1px solid rgba(213, 154, 88, .4)",
+    background: "rgba(213, 154, 88, .12)",
+    color: "#e5b477",
+    fontSize: 12,
+    fontWeight: 800,
+    cursor: "pointer",
+    boxShadow: "0 0 18px rgba(213, 154, 88, .08)",
+    transition: "all .25s ease",
+  }}
+>
+  + Tambah Foto
+</button>
 
       {open && (
         <div

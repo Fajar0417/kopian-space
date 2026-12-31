@@ -46,8 +46,7 @@ function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   if (href === "/#lokasi") return false;
 
-  return pathname === href.replace(/\/$/, "") ||
-    pathname.startsWith(href);
+  return pathname === href.replace(/\/$/, "") || pathname.startsWith(href);
 }
 
 export default function Header() {
@@ -73,7 +72,6 @@ export default function Header() {
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
           <nav className="hidden items-center gap-6 text-sm text-[#e9dece] lg:flex">
             {navItems.map((item) => {
               const active = isActive(pathname, item.href);
@@ -105,6 +103,15 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
+            {/* Desktop Login Admin */}
+            <Link
+              href="/admin/login"
+              className="hidden shrink-0 items-center gap-2 rounded-full border border-[#d59a58]/40 px-4 py-2.5 text-sm font-bold text-[#e5b477] transition-all duration-300 hover:border-[#d59a58] hover:bg-[#d59a58]/10 lg:inline-flex"
+            >
+              <span>♙</span>
+              Login Admin
+            </Link>
+
             <a
               className="gold-button shrink-0 !hidden lg:!inline-flex"
               href="https://wa.me/6282260276446"
@@ -208,6 +215,16 @@ export default function Header() {
                 variants={itemVariants}
                 className="mt-auto border-t border-white/10 pt-6"
               >
+                {/* Mobile Login Admin */}
+                <Link
+                  href="/admin/login"
+                  onClick={() => setSidebarOpen(false)}
+                  className="mb-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#d59a58]/40 px-4 py-3 text-sm font-bold text-[#e5b477] transition-all hover:bg-[#d59a58]/10"
+                >
+                  <span>♙</span>
+                  Login Admin
+                </Link>
+
                 <a
                   href="https://wa.me/6282260276446"
                   target="_blank"

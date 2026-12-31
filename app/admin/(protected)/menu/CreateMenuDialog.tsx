@@ -135,22 +135,24 @@ export default function CreateMenuDialog({ categories }: Props) {
 
     return (
         <>
-            <button
-                type="button"
-                onClick={() => setIsOpen(true)}
-                style={{
-                    padding: "11px 18px",
-                    borderRadius: 9,
-                    border: "none",
-                    background: "#42e8ff",
-                    color: "#07131b",
-                    fontWeight: 800,
-                    fontSize: 12,
-                    cursor: "pointer",
-                }}
-            >
-                + Tambah Menu
-            </button>
+          <button
+    type="button"
+    onClick={() => setIsOpen(true)}
+    style={{
+        padding: "11px 18px",
+        borderRadius: 9,
+        border: "1px solid rgba(229, 180, 119, .5)",
+        background: "linear-gradient(135deg, #e5b477, #b8753e)",
+        color: "#1b120b",
+        fontWeight: 800,
+        fontSize: 12,
+        cursor: "pointer",
+        boxShadow: "0 0 22px rgba(213, 154, 88, .18)",
+        transition: "all .25s ease",
+    }}
+>
+    + Tambah Menu
+</button>
 
             {isOpen && (
                 <div

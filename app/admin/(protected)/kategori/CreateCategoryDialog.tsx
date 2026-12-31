@@ -59,21 +59,23 @@ export default function CreateCategoryDialog() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        style={{
-          padding: "12px 20px",
-          border: "none",
-          borderRadius: 10,
-          background: "#42e8ff",
-          color: "#061018",
-          fontWeight: 800,
-          cursor: "pointer",
-        }}
-      >
-        + Tambah Kategori
-      </button>
+     <button
+  type="button"
+  onClick={() => setIsOpen(true)}
+  style={{
+    padding: "12px 20px",
+    border: "1px solid rgba(229, 180, 119, .5)",
+    borderRadius: 10,
+    background: "linear-gradient(135deg, #e5b477, #b8753e)",
+    color: "#1b120b",
+    fontWeight: 800,
+    cursor: "pointer",
+    boxShadow: "0 0 22px rgba(213, 154, 88, .18)",
+    transition: "all .25s ease",
+  }}
+>
+  + Tambah Kategori
+</button>
 
       {isOpen && (
         <div

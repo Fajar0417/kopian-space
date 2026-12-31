@@ -18,7 +18,7 @@ export default function AboutSection() {
         >
           <div className="relative h-[420px] overflow-hidden rounded-2xl border border-[#d59a58]/20">
             <Image
-              src="/images/about-kopian-1.webp"
+              src="/images/hero-kopian-space.webp"
               alt="Suasana Kopian Space"
               fill
               sizes="(max-width: 768px) 100vw, 540px"
@@ -34,7 +34,7 @@ export default function AboutSection() {
             className="absolute -bottom-12 -right-5 h-48 w-48 overflow-hidden rounded-2xl border-4 border-[#211a14] shadow-2xl sm:-right-8 sm:h-56 sm:w-56"
           >
             <Image
-              src="/images/about-kopian-2.webp"
+              src="/images/kopian-mark.png"
               alt="Detail interior Kopian Space"
               fill
               sizes="224px"
